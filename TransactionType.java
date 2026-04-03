@@ -1,8 +1,18 @@
 public enum TransactionType {
-    DEPOSIT,
-    WITHDRAWAL,
-    TRANSFER_OUT,
-    TRANSFER_IN,
-    BALANCE_INQUIRY,
-    PIN_CHANGE;
+    DEPOSIT("Deposit"),
+    WITHDRAWAL("Withdrawal"),
+    TRANSFER_OUT("Transfer Out"),
+    TRANSFER_IN("Transfer In"),
+    BALANCE_INQUIRY("Balance Inquiry"),
+    PIN_CHANGE("PIN Change");
+
+    private final String displayName;
+
+    TransactionType(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
 }
