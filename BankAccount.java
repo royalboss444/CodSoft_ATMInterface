@@ -15,4 +15,8 @@ public class BankAccount {
         this.accountHolderName = accountHolderName;
         this.balance = initialBalance;
     }
+
+    public String getAccountNumber() { return accountNumber; }
+    public String getAccountHolderName() { return accountHolderName; }
+    public double getBalance() { return balance; }
 }
