@@ -3,6 +3,7 @@ public class BankAccount {
     String accountHolderName;
     String pin;
     double balance;
+    int failedAttempts = 0;
 
     public BankAccount(String accountNumber, String pin, double initialBalance) {
         this(accountNumber, "Valued Customer", pin, initialBalance);
@@ -21,6 +22,7 @@ public class BankAccount {
     public String getAccountNumber() { return accountNumber; }
     public String getAccountHolderName() { return accountHolderName; }
     public double getBalance() { return balance; }
+    public int getFailedAttempts() { return failedAttempts; }
 
     public boolean verifyPin(String enteredPin) {
         return this.pin != null && this.pin.equals(enteredPin);
