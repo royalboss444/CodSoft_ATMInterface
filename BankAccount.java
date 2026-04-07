@@ -5,6 +5,7 @@ public class BankAccount {
     String accountHolderName;
     String pin;
     double balance;
+    AccountStatus status = AccountStatus.ACTIVE;
     int failedAttempts = 0;
 
     public BankAccount(String accountNumber, String pin, double initialBalance) {
@@ -24,9 +25,22 @@ public class BankAccount {
     public String getAccountNumber() { return accountNumber; }
     public String getAccountHolderName() { return accountHolderName; }
     public double getBalance() { return balance; }
+    public AccountStatus getStatus() { return status; }
     public int getFailedAttempts() { return failedAttempts; }
 
+    public boolean isLocked() {
+        return status == AccountStatus.LOCKED;
+    }
+
     public boolean verifyPin(String enteredPin) {
-        return this.pin != null && this.pin.equals(enteredPin);
+        if (this.pin != null && this.pin.equals(enteredPin)) {
+            return true;
+        } else {
+            failedAttempts++;
+            if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+                status = AccountStatus.LOCKED;
+            }
+            return false;
+        }
     }
 }
