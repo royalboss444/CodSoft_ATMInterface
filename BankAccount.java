@@ -1,4 +1,6 @@
 public class BankAccount {
+    public static final int MAX_FAILED_ATTEMPTS = 3;
+
     String accountNumber;
     String accountHolderName;
     String pin;
