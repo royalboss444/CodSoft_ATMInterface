@@ -47,4 +47,9 @@ public class BankAccount {
             return false;
         }
     }
+
+    public void unlockAccount() {
+        this.status = AccountStatus.ACTIVE;
+        this.failedAttempts = 0;
+    }
 }
