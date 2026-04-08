@@ -52,4 +52,15 @@ public class BankAccount {
         this.status = AccountStatus.ACTIVE;
         this.failedAttempts = 0;
     }
+
+    public boolean changePin(String currentPin, String newPin) {
+        if (!verifyPin(currentPin)) {
+            return false;
+        }
+        if (newPin == null || newPin.length() < 4) {
+            return false;
+        }
+        this.pin = newPin;
+        return true;
+    }
 }
