@@ -33,6 +33,9 @@ public class BankAccount {
     }
 
     public boolean verifyPin(String enteredPin) {
+        if (isLocked()) {
+            return false;
+        }
         if (this.pin != null && this.pin.equals(enteredPin)) {
             failedAttempts = 0;
             return true;
