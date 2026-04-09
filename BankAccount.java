@@ -65,7 +65,7 @@ public class BankAccount {
     }
 
     public boolean deposit(double amount) {
-        if (amount <= 0) {
+        if (amount <= 0 || isLocked()) {
             return false;
         }
         this.balance += amount;
