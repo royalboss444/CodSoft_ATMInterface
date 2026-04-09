@@ -63,4 +63,9 @@ public class BankAccount {
         this.pin = newPin;
         return true;
     }
+
+    public boolean deposit(double amount) {
+        this.balance += amount;
+        return true;
+    }
 }
