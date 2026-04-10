@@ -71,4 +71,9 @@ public class BankAccount {
         this.balance += amount;
         return true;
     }
+
+    public boolean withdraw(double amount) {
+        this.balance -= amount;
+        return true;
+    }
 }
