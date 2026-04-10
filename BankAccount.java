@@ -73,6 +73,9 @@ public class BankAccount {
     }
 
     public boolean withdraw(double amount) {
+        if (amount > balance) {
+            return false;
+        }
         this.balance -= amount;
         return true;
     }
