@@ -13,6 +13,9 @@ public class BankAccount {
     }
 
     public BankAccount(String accountNumber, String accountHolderName, String pin, double initialBalance) {
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account number cannot be empty.");
+        }
         if (initialBalance < 0) {
             throw new IllegalArgumentException("Initial balance cannot be negative.");
         }
@@ -73,7 +76,7 @@ public class BankAccount {
     }
 
     public boolean withdraw(double amount) {
-        if (amount <= 0 || amount > balance) {
+        if (amount <= 0 || amount > balance || isLocked()) {
             return false;
         }
         this.balance -= amount;
