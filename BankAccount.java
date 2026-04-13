@@ -1,12 +1,12 @@
 public class BankAccount {
     public static final int MAX_FAILED_ATTEMPTS = 3;
 
-    String accountNumber;
-    String accountHolderName;
-    String pin;
-    double balance;
-    AccountStatus status = AccountStatus.ACTIVE;
-    int failedAttempts = 0;
+    private final String accountNumber;
+    private String accountHolderName;
+    private String pin;
+    private double balance;
+    private AccountStatus status = AccountStatus.ACTIVE;
+    private int failedAttempts = 0;
 
     public BankAccount(String accountNumber, String pin, double initialBalance) {
         this(accountNumber, "Valued Customer", pin, initialBalance);
@@ -27,6 +27,7 @@ public class BankAccount {
 
     public String getAccountNumber() { return accountNumber; }
     public String getAccountHolderName() { return accountHolderName; }
+    public void setAccountHolderName(String name) { this.accountHolderName = name; }
     public double getBalance() { return balance; }
     public AccountStatus getStatus() { return status; }
     public int getFailedAttempts() { return failedAttempts; }
