@@ -83,4 +83,10 @@ public class BankAccount {
         this.balance -= amount;
         return true;
     }
+
+    @Override
+    public String toString() {
+        return String.format("Account[%s, Holder: %s, Balance: $%,.2f, Status: %s]",
+                accountNumber, accountHolderName, balance, status);
+    }
 }
