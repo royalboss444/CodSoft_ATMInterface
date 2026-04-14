@@ -1,3 +1,6 @@
+/**
+ * BankAccount entity representing a customer's checking or savings account.
+ */
 public class BankAccount {
     public static final int MAX_FAILED_ATTEMPTS = 3;
 
