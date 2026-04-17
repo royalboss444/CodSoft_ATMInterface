@@ -1,6 +1,9 @@
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Transaction {
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
     private String transactionId;
     private TransactionType type;
     private double amount;
@@ -27,4 +30,8 @@ public class Transaction {
     public double getPostBalance() { return postBalance; }
     public LocalDateTime getTimestamp() { return timestamp; }
     public String getDescription() { return description; }
+
+    public String getFormattedTimestamp() {
+        return timestamp.format(FORMATTER);
+    }
 }
