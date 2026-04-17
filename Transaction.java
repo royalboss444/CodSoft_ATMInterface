@@ -34,4 +34,11 @@ public class Transaction {
     public String getFormattedTimestamp() {
         return timestamp.format(FORMATTER);
     }
+
+    @Override
+    public String toString() {
+        String desc = (description != null && !description.isEmpty()) ? " (" + description + ")" : "";
+        return String.format("[%s] %-15s | Amount: $%,10.2f | Balance: $%,10.2f%s",
+                getFormattedTimestamp(), type.getDisplayName(), amount, postBalance, desc);
+    }
 }
