@@ -1,26 +1,38 @@
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Represents an immutable historical transaction record for a bank account.
+ */
 public class Transaction {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-    private String transactionId;
-    private TransactionType type;
-    private double amount;
-    private double postBalance;
-    private LocalDateTime timestamp;
-    private String description;
+    
+    private final String transactionId;
+    private final TransactionType type;
+    private final double amount;
+    private final double postBalance;
+    private final LocalDateTime timestamp;
+    private final String description;
 
     public Transaction(TransactionType type, double amount, double postBalance) {
         this(type, amount, postBalance, "");
     }
 
     public Transaction(TransactionType type, double amount, double postBalance, String description) {
-        this.transactionId = "TXN-" + System.currentTimeMillis();
+        this.transactionId = "TXN-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 900 + 100);
         this.type = type;
         this.amount = amount;
         this.postBalance = postBalance;
         this.timestamp = LocalDateTime.now();
+        this.description = description;
+    }
+
+    public Transaction(String transactionId, TransactionType type, double amount, double postBalance, LocalDateTime timestamp, String description) {
+        this.transactionId = transactionId;
+        this.type = type;
+        this.amount = amount;
+        this.postBalance = postBalance;
+        this.timestamp = timestamp;
         this.description = description;
     }
 
