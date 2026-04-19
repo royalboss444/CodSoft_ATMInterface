@@ -1,6 +1,6 @@
-/**
- * BankAccount entity representing a customer's checking or savings account.
- */
+import java.util.ArrayList;
+import java.util.List;
+
 public class BankAccount {
     public static final int MAX_FAILED_ATTEMPTS = 3;
 
@@ -10,6 +10,7 @@ public class BankAccount {
     private double balance;
     private AccountStatus status = AccountStatus.ACTIVE;
     private int failedAttempts = 0;
+    private final List<Transaction> transactionHistory = new ArrayList<>();
 
     public BankAccount(String accountNumber, String pin, double initialBalance) {
         this(accountNumber, "Valued Customer", pin, initialBalance);
