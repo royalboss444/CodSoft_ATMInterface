@@ -96,6 +96,10 @@ public class BankAccount {
         return true;
     }
 
+    public void recordTransaction(TransactionType type, double amount, String description) {
+        this.transactionHistory.add(new Transaction(type, amount, this.balance, description));
+    }
+
     @Override
     public String toString() {
         return String.format("Account[%s, Holder: %s, Balance: $%,.2f, Status: %s]",
