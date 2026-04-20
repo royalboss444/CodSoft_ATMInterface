@@ -8,9 +8,9 @@ public class BankAccount {
     private String accountHolderName;
     private String pin;
     private double balance;
-    private AccountStatus status = AccountStatus.ACTIVE;
-    private int failedAttempts = 0;
-    private final List<Transaction> transactionHistory = new ArrayList<>();
+    private AccountStatus status;
+    private int failedAttempts;
+    private final List<Transaction> transactionHistory;
 
     public BankAccount(String accountNumber, String pin, double initialBalance) {
         this(accountNumber, "Valued Customer", pin, initialBalance);
@@ -27,6 +27,14 @@ public class BankAccount {
         this.accountHolderName = accountHolderName;
         this.pin = pin;
         this.balance = initialBalance;
+        this.status = AccountStatus.ACTIVE;
+        this.failedAttempts = 0;
+        this.transactionHistory = new ArrayList<>();
+        if (initialBalance > 0) {
+            this.transactionHistory.add(new Transaction(
+                TransactionType.DEPOSIT, initialBalance, initialBalance, "Initial Account Opening Deposit"
+            ));
+        }
     }
 
     public String getAccountNumber() { return accountNumber; }
