@@ -94,6 +94,7 @@ public class BankAccount {
             return false;
         }
         this.balance -= amount;
+        recordTransaction(TransactionType.WITHDRAWAL, amount, "ATM Cash Withdrawal");
         return true;
     }
 
