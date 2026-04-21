@@ -85,6 +85,7 @@ public class BankAccount {
             return false;
         }
         this.balance += amount;
+        recordTransaction(TransactionType.DEPOSIT, amount, "Deposit to account");
         return true;
     }
 
