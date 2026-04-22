@@ -77,6 +77,7 @@ public class BankAccount {
             return false;
         }
         this.pin = newPin;
+        recordTransaction(TransactionType.PIN_CHANGE, 0.0, "Security PIN updated successfully");
         return true;
     }
 
