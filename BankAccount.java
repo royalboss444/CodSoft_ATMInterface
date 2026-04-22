@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class BankAccount {
@@ -101,6 +102,10 @@ public class BankAccount {
 
     public void recordTransaction(TransactionType type, double amount, String description) {
         this.transactionHistory.add(new Transaction(type, amount, this.balance, description));
+    }
+
+    public List<Transaction> getTransactionHistory() {
+        return Collections.unmodifiableList(transactionHistory);
     }
 
     @Override
