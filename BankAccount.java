@@ -2,9 +2,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Represents a bank account with balance tracking, PIN authentication,
+ * 3-strike lockout policy, and transaction ledger.
+ */
 public class BankAccount {
+    /** Maximum consecutive failed PIN attempts allowed before locking. */
     public static final int MAX_FAILED_ATTEMPTS = 3;
-
+    
     private final String accountNumber;
     private String accountHolderName;
     private String pin;
@@ -31,6 +36,7 @@ public class BankAccount {
         this.status = AccountStatus.ACTIVE;
         this.failedAttempts = 0;
         this.transactionHistory = new ArrayList<>();
+        
         if (initialBalance > 0) {
             this.transactionHistory.add(new Transaction(
                 TransactionType.DEPOSIT, initialBalance, initialBalance, "Initial Account Opening Deposit"
