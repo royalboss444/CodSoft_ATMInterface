@@ -108,6 +108,12 @@ public class BankAccount {
         return Collections.unmodifiableList(transactionHistory);
     }
 
+    public List<Transaction> getRecentTransactions(int count) {
+        int size = transactionHistory.size();
+        int fromIndex = Math.max(0, size - count);
+        return Collections.unmodifiableList(new ArrayList<>(transactionHistory.subList(fromIndex, size)));
+    }
+
     @Override
     public String toString() {
         return String.format("Account[%s, Holder: %s, Balance: $%,.2f, Status: %s]",
