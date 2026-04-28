@@ -15,6 +15,18 @@ public class TransactionResult {
         this.receipt = receipt;
     }
 
+    public static TransactionResult ok(String message, double balance) {
+        return new TransactionResult(true, message, balance, null);
+    }
+
+    public static TransactionResult ok(String message, double balance, Receipt receipt) {
+        return new TransactionResult(true, message, balance, receipt);
+    }
+
+    public static TransactionResult error(String message, double balance) {
+        return new TransactionResult(false, message, balance, null);
+    }
+
     public boolean isSuccess() { return success; }
     public String getMessage() { return message; }
     public double getCurrentBalance() { return currentBalance; }
