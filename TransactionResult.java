@@ -31,4 +31,10 @@ public class TransactionResult {
     public String getMessage() { return message; }
     public double getCurrentBalance() { return currentBalance; }
     public Receipt getReceipt() { return receipt; }
+
+    @Override
+    public String toString() {
+        return String.format("TransactionResult[success=%b, message='%s', balance=%.2f]",
+                success, message, currentBalance);
+    }
 }
