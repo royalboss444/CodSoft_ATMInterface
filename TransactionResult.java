@@ -1,3 +1,7 @@
+/**
+ * Encapsulates the outcome of an ATM operation, returning execution status,
+ * descriptive status message, resulting account balance, and optional receipt.
+ */
 public class TransactionResult {
     private final boolean success;
     private final String message;
