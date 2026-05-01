@@ -14,4 +14,14 @@ public class ATM {
         this.location = location;
         this.accounts = new HashMap<>();
     }
+
+    public void registerAccount(BankAccount account) {
+        if (account != null) {
+            accounts.put(account.getAccountNumber(), account);
+        }
+    }
+
+    public BankAccount getAccount(String accountNumber) {
+        return accounts.get(accountNumber);
+    }
 }
