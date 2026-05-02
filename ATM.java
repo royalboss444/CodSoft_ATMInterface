@@ -34,4 +34,17 @@ public class ATM {
     public BankAccount getCurrentAccount() {
         return currentAccount;
     }
+
+    public TransactionResult authenticate(String accountNumber, String pin) {
+        BankAccount account = accounts.get(accountNumber);
+        if (account == null) {
+            return TransactionResult.error("Account not found. Please verify your account number.", 0.0);
+        }
+        if (account.verifyPin(pin)) {
+            this.currentAccount = account;
+            return TransactionResult.ok("Authentication successful. Welcome, " + account.getAccountHolderName() + "!", account.getBalance());
+        } else {
+            return TransactionResult.error("Invalid PIN.", 0.0);
+        }
+    }
 }
