@@ -40,6 +40,9 @@ public class ATM {
         if (account == null) {
             return TransactionResult.error("Account not found. Please verify your account number.", 0.0);
         }
+        if (account.isLocked()) {
+            return TransactionResult.error("Account is LOCKED due to excessive failed attempts. Contact support.", account.getBalance());
+        }
         if (account.verifyPin(pin)) {
             this.currentAccount = account;
             return TransactionResult.ok("Authentication successful. Welcome, " + account.getAccountHolderName() + "!", account.getBalance());
