@@ -47,7 +47,11 @@ public class ATM {
             this.currentAccount = account;
             return TransactionResult.ok("Authentication successful. Welcome, " + account.getAccountHolderName() + "!", account.getBalance());
         } else {
-            return TransactionResult.error("Invalid PIN.", 0.0);
+            int remaining = BankAccount.MAX_FAILED_ATTEMPTS - account.getFailedAttempts();
+            if (account.isLocked()) {
+                return TransactionResult.error("Account is now LOCKED due to 3 consecutive failed PIN attempts.", 0.0);
+            }
+            return TransactionResult.error(String.format("Invalid PIN. Remaining attempts before lock: %d", remaining), 0.0);
         }
     }
 }
