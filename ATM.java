@@ -59,4 +59,16 @@ public class ATM {
             return TransactionResult.error(String.format("Invalid PIN. Remaining attempts before lock: %d", remaining), 0.0);
         }
     }
+
+    public TransactionResult withdraw(double amount) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session. Please log in first.", 0.0);
+        }
+        boolean success = currentAccount.withdraw(amount);
+        if (success) {
+            return TransactionResult.ok("Withdrawal successful.", currentAccount.getBalance());
+        } else {
+            return TransactionResult.error("Withdrawal transaction failed.", currentAccount.getBalance());
+        }
+    }
 }
