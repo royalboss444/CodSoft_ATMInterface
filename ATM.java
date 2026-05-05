@@ -3,6 +3,8 @@ import java.util.*;
 public class ATM {
     public static final double MIN_WITHDRAWAL = 10.0;
     public static final double MAX_WITHDRAWAL = 5000.0;
+    public static final double MIN_DEPOSIT = 5.0;
+    public static final double MAX_DEPOSIT = 10000.0;
 
     private final String atmId;
     private final String location;
