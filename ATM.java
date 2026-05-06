@@ -64,6 +64,12 @@ public class ATM {
         if (!isAuthenticated()) {
             return TransactionResult.error("No active session. Please log in first.", 0.0);
         }
+        if (amount < MIN_WITHDRAWAL) {
+            return TransactionResult.error(String.format("Minimum withdrawal amount is $%,.2f.", MIN_WITHDRAWAL), currentAccount.getBalance());
+        }
+        if (amount > MAX_WITHDRAWAL) {
+            return TransactionResult.error(String.format("Maximum withdrawal amount per transaction is $%,.2f.", MAX_WITHDRAWAL), currentAccount.getBalance());
+        }
         boolean success = currentAccount.withdraw(amount);
         if (success) {
             return TransactionResult.ok("Withdrawal successful.", currentAccount.getBalance());
