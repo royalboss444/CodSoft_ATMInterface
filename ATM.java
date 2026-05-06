@@ -70,6 +70,9 @@ public class ATM {
         if (amount > MAX_WITHDRAWAL) {
             return TransactionResult.error(String.format("Maximum withdrawal amount per transaction is $%,.2f.", MAX_WITHDRAWAL), currentAccount.getBalance());
         }
+        if (amount > currentAccount.getBalance()) {
+            return TransactionResult.error(String.format("Insufficient balance! Available balance is $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
+        }
         boolean success = currentAccount.withdraw(amount);
         if (success) {
             return TransactionResult.ok("Withdrawal successful.", currentAccount.getBalance());
