@@ -73,9 +73,19 @@ public class ATM {
         if (amount > currentAccount.getBalance()) {
             return TransactionResult.error(String.format("Insufficient balance! Available balance is $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
         }
+
         boolean success = currentAccount.withdraw(amount);
         if (success) {
-            return TransactionResult.ok("Withdrawal successful.", currentAccount.getBalance());
+            Receipt receipt = new Receipt(
+                "RCP-" + (System.currentTimeMillis() % 1000000),
+                atmId,
+                currentAccount.getAccountNumber(),
+                TransactionType.WITHDRAWAL,
+                amount,
+                currentAccount.getBalance(),
+                "Cash Dispensed"
+            );
+            return TransactionResult.ok(String.format("Successfully withdrew $%,.2f. Please collect your cash.", amount), currentAccount.getBalance(), receipt);
         } else {
             return TransactionResult.error("Withdrawal transaction failed.", currentAccount.getBalance());
         }
