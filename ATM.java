@@ -90,4 +90,23 @@ public class ATM {
             return TransactionResult.error("Withdrawal transaction failed.", currentAccount.getBalance());
         }
     }
+
+    public TransactionResult deposit(double amount) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session. Please log in first.", 0.0);
+        }
+        if (amount < MIN_DEPOSIT) {
+            return TransactionResult.error(String.format("Minimum deposit amount is $%,.2f.", MIN_DEPOSIT), currentAccount.getBalance());
+        }
+        if (amount > MAX_DEPOSIT) {
+            return TransactionResult.error(String.format("Maximum deposit limit per transaction is $%,.2f.", MAX_DEPOSIT), currentAccount.getBalance());
+        }
+
+        boolean success = currentAccount.deposit(amount);
+        if (success) {
+            return TransactionResult.ok(String.format("Successfully deposited $%,.2f.", amount), currentAccount.getBalance());
+        } else {
+            return TransactionResult.error("Deposit transaction failed.", currentAccount.getBalance());
+        }
+    }
 }
