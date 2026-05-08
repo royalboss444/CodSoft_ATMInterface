@@ -118,4 +118,12 @@ public class ATM {
             return TransactionResult.error("Deposit transaction failed.", currentAccount.getBalance());
         }
     }
+
+    public TransactionResult checkBalance() {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session.", 0.0);
+        }
+        currentAccount.recordTransaction(TransactionType.BALANCE_INQUIRY, 0.0, "Balance Inquiry Check");
+        return TransactionResult.ok("Balance retrieved successfully.", currentAccount.getBalance());
+    }
 }
