@@ -104,7 +104,16 @@ public class ATM {
 
         boolean success = currentAccount.deposit(amount);
         if (success) {
-            return TransactionResult.ok(String.format("Successfully deposited $%,.2f.", amount), currentAccount.getBalance());
+            Receipt receipt = new Receipt(
+                "RCP-" + (System.currentTimeMillis() % 1000000),
+                atmId,
+                currentAccount.getAccountNumber(),
+                TransactionType.DEPOSIT,
+                amount,
+                currentAccount.getBalance(),
+                "Cash Deposit Accepted"
+            );
+            return TransactionResult.ok(String.format("Successfully deposited $%,.2f.", amount), currentAccount.getBalance(), receipt);
         } else {
             return TransactionResult.error("Deposit transaction failed.", currentAccount.getBalance());
         }
