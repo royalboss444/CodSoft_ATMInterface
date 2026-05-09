@@ -126,4 +126,9 @@ public class ATM {
         currentAccount.recordTransaction(TransactionType.BALANCE_INQUIRY, 0.0, "Balance Inquiry Check");
         return TransactionResult.ok("Balance retrieved successfully.", currentAccount.getBalance());
     }
+
+    public List<Transaction> getTransactionHistory() {
+        if (!isAuthenticated()) return Collections.emptyList();
+        return currentAccount.getTransactionHistory();
+    }
 }
