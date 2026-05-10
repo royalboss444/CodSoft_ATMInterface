@@ -131,4 +131,9 @@ public class ATM {
         if (!isAuthenticated()) return Collections.emptyList();
         return currentAccount.getTransactionHistory();
     }
+
+    public List<Transaction> getMiniStatement() {
+        if (!isAuthenticated()) return Collections.emptyList();
+        return currentAccount.getRecentTransactions(5);
+    }
 }
