@@ -119,6 +119,19 @@ public class ATM {
         }
     }
 
+    public TransactionResult transfer(String targetAccountNumber, double amount) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session. Please log in first.", 0.0);
+        }
+        if (targetAccountNumber == null || targetAccountNumber.trim().isEmpty()) {
+            return TransactionResult.error("Target account number cannot be empty.", currentAccount.getBalance());
+        }
+        if (targetAccountNumber.equals(currentAccount.getAccountNumber())) {
+            return TransactionResult.error("Cannot transfer funds to the same account.", currentAccount.getBalance());
+        }
+        return TransactionResult.ok("Transfer initialized.", currentAccount.getBalance());
+    }
+
     public TransactionResult checkBalance() {
         if (!isAuthenticated()) {
             return TransactionResult.error("No active session.", 0.0);
