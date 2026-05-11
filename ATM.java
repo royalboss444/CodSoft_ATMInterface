@@ -129,7 +129,20 @@ public class ATM {
         if (targetAccountNumber.equals(currentAccount.getAccountNumber())) {
             return TransactionResult.error("Cannot transfer funds to the same account.", currentAccount.getBalance());
         }
-        return TransactionResult.ok("Transfer initialized.", currentAccount.getBalance());
+        BankAccount targetAccount = accounts.get(targetAccountNumber);
+        if (targetAccount == null) {
+            return TransactionResult.error("Recipient account not found.", currentAccount.getBalance());
+        }
+        if (targetAccount.isLocked()) {
+            return TransactionResult.error("Recipient account is locked and cannot receive funds.", currentAccount.getBalance());
+        }
+        if (amount < MIN_DEPOSIT) {
+            return TransactionResult.error(String.format("Minimum transfer amount is $%,.2f.", MIN_DEPOSIT), currentAccount.getBalance());
+        }
+        if (amount > currentAccount.getBalance()) {
+            return TransactionResult.error(String.format("Insufficient funds! Available balance: $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
+        }
+        return TransactionResult.ok("Transfer validated.", currentAccount.getBalance());
     }
 
     public TransactionResult checkBalance() {
