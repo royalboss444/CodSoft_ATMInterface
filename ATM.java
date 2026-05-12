@@ -142,7 +142,19 @@ public class ATM {
         if (amount > currentAccount.getBalance()) {
             return TransactionResult.error(String.format("Insufficient funds! Available balance: $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
         }
-        return TransactionResult.ok("Transfer validated.", currentAccount.getBalance());
+
+        boolean debitSuccess = currentAccount.withdraw(amount);
+        if (!debitSuccess) {
+            return TransactionResult.error("Transfer failed: could not debit source account.", currentAccount.getBalance());
+        }
+        boolean creditSuccess = targetAccount.deposit(amount);
+        if (!creditSuccess) {
+            currentAccount.deposit(amount);
+            return TransactionResult.error("Transfer failed: could not credit target account. Balance restored.", currentAccount.getBalance());
+        }
+
+        return TransactionResult.ok(String.format("Transferred $%,.2f to %s (Acc: %s).",
+                amount, targetAccount.getAccountHolderName(), targetAccountNumber), currentAccount.getBalance());
     }
 
     public TransactionResult checkBalance() {
