@@ -153,8 +153,18 @@ public class ATM {
             return TransactionResult.error("Transfer failed: could not credit target account. Balance restored.", currentAccount.getBalance());
         }
 
+        Receipt receipt = new Receipt(
+            "RCP-" + (System.currentTimeMillis() % 1000000),
+            atmId,
+            currentAccount.getAccountNumber(),
+            TransactionType.TRANSFER_OUT,
+            amount,
+            currentAccount.getBalance(),
+            "Transferred to Acc #" + targetAccount.getAccountNumber() + " (" + targetAccount.getAccountHolderName() + ")"
+        );
+
         return TransactionResult.ok(String.format("Transferred $%,.2f to %s (Acc: %s).",
-                amount, targetAccount.getAccountHolderName(), targetAccountNumber), currentAccount.getBalance());
+                amount, targetAccount.getAccountHolderName(), targetAccountNumber), currentAccount.getBalance(), receipt);
     }
 
     public TransactionResult checkBalance() {
