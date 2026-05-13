@@ -196,4 +196,18 @@ public class ATM {
             return TransactionResult.error("PIN change failed. Verify your current PIN and ensure new PIN is valid.", currentAccount.getBalance());
         }
     }
+
+    public Map<Integer, Integer> calculateDenominations(int amount) {
+        int[] notes = {100, 50, 20, 10};
+        Map<Integer, Integer> result = new LinkedHashMap<>();
+        int remaining = amount;
+        for (int note : notes) {
+            if (remaining >= note) {
+                int count = remaining / note;
+                result.put(note, count);
+                remaining %= note;
+            }
+        }
+        return result;
+    }
 }
