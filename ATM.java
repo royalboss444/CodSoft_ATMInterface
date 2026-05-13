@@ -184,4 +184,16 @@ public class ATM {
         if (!isAuthenticated()) return Collections.emptyList();
         return currentAccount.getRecentTransactions(5);
     }
+
+    public TransactionResult changePin(String currentPin, String newPin) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session.", 0.0);
+        }
+        boolean success = currentAccount.changePin(currentPin, newPin);
+        if (success) {
+            return TransactionResult.ok("PIN changed successfully.", currentAccount.getBalance());
+        } else {
+            return TransactionResult.error("PIN change failed. Verify your current PIN and ensure new PIN is valid.", currentAccount.getBalance());
+        }
+    }
 }
