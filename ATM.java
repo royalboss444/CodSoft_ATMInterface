@@ -1,5 +1,10 @@
 import java.util.*;
 
+/**
+ * Controller class representing an Automated Teller Machine.
+ * Coordinates multi-account management, authentication, withdrawal, deposit,
+ * inter-account transfer, balance inquiries, and transaction receipt generation.
+ */
 public class ATM {
     public static final double MIN_WITHDRAWAL = 10.0;
     public static final double MAX_WITHDRAWAL = 5000.0;
@@ -39,6 +44,9 @@ public class ATM {
     public BankAccount getCurrentAccount() {
         return currentAccount;
     }
+
+    public String getAtmId() { return atmId; }
+    public String getLocation() { return location; }
 
     public TransactionResult authenticate(String accountNumber, String pin) {
         BankAccount account = accounts.get(accountNumber);
@@ -143,12 +151,14 @@ public class ATM {
             return TransactionResult.error(String.format("Insufficient funds! Available balance: $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
         }
 
+        // Atomic transfer: debit sender, credit recipient
         boolean debitSuccess = currentAccount.withdraw(amount);
         if (!debitSuccess) {
             return TransactionResult.error("Transfer failed: could not debit source account.", currentAccount.getBalance());
         }
         boolean creditSuccess = targetAccount.deposit(amount);
         if (!creditSuccess) {
+            // Rollback
             currentAccount.deposit(amount);
             return TransactionResult.error("Transfer failed: could not credit target account. Balance restored.", currentAccount.getBalance());
         }
