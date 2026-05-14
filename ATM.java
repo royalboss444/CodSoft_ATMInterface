@@ -210,4 +210,8 @@ public class ATM {
         }
         return result;
     }
+
+    public void logout() {
+        this.currentAccount = null;
+    }
 }
