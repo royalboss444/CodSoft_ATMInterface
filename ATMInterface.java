@@ -9,4 +9,11 @@ public class ATMInterface {
         this.atm = new ATM();
         this.scanner = new Scanner(System.in);
     }
+
+    private void welcomeBanner() {
+        System.out.println("=======================================================");
+        System.out.println("        WELCOME TO CODSOFT NATIONAL BANK ATM          ");
+        System.out.println("             Secure | Reliable | 24/7                  ");
+        System.out.println("=======================================================");
+    }
 }
