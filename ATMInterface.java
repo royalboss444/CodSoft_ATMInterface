@@ -23,4 +23,20 @@ public class ATMInterface {
         System.out.println("             Secure | Reliable | 24/7                  ");
         System.out.println("=======================================================");
     }
+
+    private void displayMainMenu() {
+        BankAccount acc = atm.getCurrentAccount();
+        System.out.println("
+==================== MAIN MENU ====================");
+        System.out.println(String.format(" Logged in: %s | Account: %s", acc.getAccountHolderName(), acc.getAccountNumber()));
+        System.out.println("---------------------------------------------------");
+        System.out.println(" 1. Check Account Balance");
+        System.out.println(" 2. Withdraw Cash (with Quick-Cash)");
+        System.out.println(" 3. Deposit Cash");
+        System.out.println(" 4. Transfer Funds to Another Account");
+        System.out.println(" 5. Transaction History & Mini-Statement");
+        System.out.println(" 6. Change Security PIN");
+        System.out.println(" 7. Logout / End Session");
+        System.out.println("===================================================");
+    }
 }
