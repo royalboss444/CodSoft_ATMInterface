@@ -39,4 +39,16 @@ public class ATMInterface {
         System.out.println(" 7. Logout / End Session");
         System.out.println("===================================================");
     }
+
+    private int getIntInput(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("[-] Invalid integer. Please enter a valid number.");
+            }
+        }
+    }
 }
