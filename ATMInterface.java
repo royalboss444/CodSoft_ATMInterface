@@ -51,4 +51,18 @@ public class ATMInterface {
             }
         }
     }
+
+    private double getDoubleInput(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = scanner.nextLine().trim();
+            try {
+                double val = Double.parseDouble(line);
+                if (val >= 0) return val;
+                System.out.println("[-] Amount cannot be negative.");
+            } catch (NumberFormatException e) {
+                System.out.println("[-] Invalid amount. Please enter a valid monetary value.");
+            }
+        }
+    }
 }
