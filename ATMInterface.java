@@ -26,8 +26,7 @@ public class ATMInterface {
 
     private void displayMainMenu() {
         BankAccount acc = atm.getCurrentAccount();
-        System.out.println("
-==================== MAIN MENU ====================");
+        System.out.println("\n==================== MAIN MENU ====================");
         System.out.println(String.format(" Logged in: %s | Account: %s", acc.getAccountHolderName(), acc.getAccountNumber()));
         System.out.println("---------------------------------------------------");
         System.out.println(" 1. Check Account Balance");
@@ -38,6 +37,28 @@ public class ATMInterface {
         System.out.println(" 6. Change Security PIN");
         System.out.println(" 7. Logout / End Session");
         System.out.println("===================================================");
+    }
+
+    private void handleLogin() {
+        System.out.println("\n================= ACCOUNT LOGIN =================");
+        System.out.println(" Demo Accounts available: 123456 (PIN: 1234), 789012 (PIN: 5678), 345678 (PIN: 9012)");
+        System.out.println("-------------------------------------------------");
+        System.out.print(" Enter Account Number (or 'exit' to quit): ");
+        String accNum = scanner.nextLine().trim();
+        if (accNum.equalsIgnoreCase("exit")) {
+            isRunning = false;
+            return;
+        }
+
+        System.out.print(" Enter 4-digit PIN: ");
+        String pin = scanner.nextLine().trim();
+
+        TransactionResult result = atm.authenticate(accNum, pin);
+        if (result.isSuccess()) {
+            System.out.println("\n[+] " + result.getMessage());
+        } else {
+            System.out.println("\n[-] " + result.getMessage());
+        }
     }
 
     private int getIntInput(String prompt) {
