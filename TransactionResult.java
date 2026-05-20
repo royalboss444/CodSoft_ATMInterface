@@ -34,6 +34,7 @@ public class TransactionResult {
     public boolean isSuccess() { return success; }
     public String getMessage() { return message; }
     public double getCurrentBalance() { return currentBalance; }
+    public double getBalance() { return currentBalance; }
     public Receipt getReceipt() { return receipt; }
 
     @Override
