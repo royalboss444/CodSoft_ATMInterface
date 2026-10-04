@@ -1,217 +1,227 @@
+import java.util.*;
+
 /**
- * ATM class represents an ATM machine
- * Handles all ATM operations: withdrawal, deposit, balance check
- * Validates transactions and manages interactions with bank accounts
+ * Controller class representing an Automated Teller Machine.
+ * Coordinates multi-account management, authentication, withdrawal, deposit,
+ * inter-account transfer, balance inquiries, and transaction receipt generation.
  */
 public class ATM {
+    public static final double MIN_WITHDRAWAL = 10.0;
+    public static final double MAX_WITHDRAWAL = 5000.0;
+    public static final double MIN_DEPOSIT = 5.0;
+    public static final double MAX_DEPOSIT = 10000.0;
+
+    private final String atmId;
+    private final String location;
+    private final Map<String, BankAccount> accounts;
     private BankAccount currentAccount;
-    private static final double MIN_WITHDRAWAL = 10.0;
-    private static final double MAX_WITHDRAWAL = 5000.0;
-    private static final double MIN_DEPOSIT = 5.0;
-    private static final double MAX_DEPOSIT = 10000.0;
-    
-    /**
-     * Verify user PIN and set current account
-     * @param account The bank account
-     * @param pin The PIN to verify
-     * @return true if PIN is correct, false otherwise
-     */
-    public boolean authenticate(BankAccount account, int pin) {
-        if (account == null) {
-            return false;
-        }
-        
-        if (account.isLocked()) {
-            return false;
-        }
-        
-        boolean isValid = account.verifyPin(pin);
-        if (isValid) {
-            this.currentAccount = account;
-        }
-        return isValid;
+
+    public ATM() {
+        this("ATM-CS-101", "CodSoft Downtown Branch");
     }
-    
-    /**
-     * Logout from the current account
-     */
-    public void logout() {
-        currentAccount = null;
+
+    public ATM(String atmId, String location) {
+        this.atmId = atmId;
+        this.location = location;
+        this.accounts = new HashMap<>();
+        this.currentAccount = null;
     }
-    
-    /**
-     * Check if user is authenticated
-     * @return true if authenticated, false otherwise
-     */
+
+    public void registerAccount(BankAccount account) {
+        if (account != null) {
+            accounts.put(account.getAccountNumber(), account);
+        }
+    }
+
+    public BankAccount getAccount(String accountNumber) {
+        return accounts.get(accountNumber);
+    }
+
     public boolean isAuthenticated() {
         return currentAccount != null;
     }
-    
-    /**
-     * Withdraw money from the current account
-     * @param amount The amount to withdraw
-     * @return TransactionResult object containing success status and message
-     */
-    public TransactionResult withdraw(double amount) {
-        if (!isAuthenticated()) {
-            return new TransactionResult(false, "Error: No account is currently authenticated.");
-        }
-        
-        if (amount < MIN_WITHDRAWAL) {
-            return new TransactionResult(false, 
-                String.format("Error: Minimum withdrawal amount is $%.2f", MIN_WITHDRAWAL));
-        }
-        
-        if (amount > MAX_WITHDRAWAL) {
-            return new TransactionResult(false, 
-                String.format("Error: Maximum withdrawal amount is $%.2f", MAX_WITHDRAWAL));
-        }
-        
-        if (currentAccount.getBalance() < amount) {
-            return new TransactionResult(false, 
-                String.format("Error: Insufficient balance. Current balance: $%.2f", 
-                    currentAccount.getBalance()));
-        }
-        
-        boolean success = currentAccount.withdraw(amount);
-        if (success) {
-            return new TransactionResult(true, 
-                String.format("Successfully withdrew $%.2f. New balance: $%.2f", 
-                    amount, currentAccount.getBalance()));
-        } else {
-            return new TransactionResult(false, "Error: Withdrawal failed.");
-        }
-    }
-    
-    /**
-     * Deposit money into the current account
-     * @param amount The amount to deposit
-     * @return TransactionResult object containing success status and message
-     */
-    public TransactionResult deposit(double amount) {
-        if (!isAuthenticated()) {
-            return new TransactionResult(false, "Error: No account is currently authenticated.");
-        }
-        
-        if (amount < MIN_DEPOSIT) {
-            return new TransactionResult(false, 
-                String.format("Error: Minimum deposit amount is $%.2f", MIN_DEPOSIT));
-        }
-        
-        if (amount > MAX_DEPOSIT) {
-            return new TransactionResult(false, 
-                String.format("Error: Maximum deposit amount is $%.2f", MAX_DEPOSIT));
-        }
-        
-        boolean success = currentAccount.deposit(amount);
-        if (success) {
-            return new TransactionResult(true, 
-                String.format("Successfully deposited $%.2f. New balance: $%.2f", 
-                    amount, currentAccount.getBalance()));
-        } else {
-            return new TransactionResult(false, "Error: Deposit failed.");
-        }
-    }
-    
-    /**
-     * Check the balance of the current account
-     * @return TransactionResult object containing success status and balance information
-     */
-    public TransactionResult checkBalance() {
-        if (!isAuthenticated()) {
-            return new TransactionResult(false, "Error: No account is currently authenticated.");
-        }
-        
-        double balance = currentAccount.getBalance();
-        currentAccount.addBalanceCheckTransaction();
-        return new TransactionResult(true, 
-            String.format("Current balance: $%.2f", balance));
-    }
-    
-    /**
-     * Get transaction history for the current account
-     * @return TransactionResult object containing success status and transaction history
-     */
-    public TransactionResult getTransactionHistory() {
-        if (!isAuthenticated()) {
-            return new TransactionResult(false, "Error: No account is currently authenticated.");
-        }
-        
-        var history = currentAccount.getTransactionHistory();
-        if (history.isEmpty()) {
-            return new TransactionResult(true, "No transaction history available.");
-        }
-        
-        StringBuilder historyText = new StringBuilder("Transaction History:\n");
-        historyText.append("=".repeat(60)).append("\n");
-        for (Transaction transaction : history) {
-            historyText.append(transaction.toString()).append("\n");
-        }
-        historyText.append("=".repeat(60));
-        
-        return new TransactionResult(true, historyText.toString());
-    }
-    
-    /**
-     * Get the current account
-     * @return The current BankAccount object
-     */
+
     public BankAccount getCurrentAccount() {
         return currentAccount;
     }
-    
-    /**
-     * Get minimum withdrawal amount
-     * @return Minimum withdrawal amount
-     */
-    public static double getMinWithdrawal() {
-        return MIN_WITHDRAWAL;
+
+    public String getAtmId() { return atmId; }
+    public String getLocation() { return location; }
+
+    public TransactionResult authenticate(String accountNumber, String pin) {
+        BankAccount account = accounts.get(accountNumber);
+        if (account == null) {
+            return TransactionResult.error("Account not found. Please verify your account number.", 0.0);
+        }
+        if (account.isLocked()) {
+            return TransactionResult.error("Account is LOCKED due to excessive failed attempts. Contact support.", account.getBalance());
+        }
+        if (account.verifyPin(pin)) {
+            this.currentAccount = account;
+            return TransactionResult.ok("Authentication successful. Welcome, " + account.getAccountHolderName() + "!", account.getBalance());
+        } else {
+            int remaining = BankAccount.MAX_FAILED_ATTEMPTS - account.getFailedAttempts();
+            if (account.isLocked()) {
+                return TransactionResult.error("Account is now LOCKED due to 3 consecutive failed PIN attempts.", 0.0);
+            }
+            return TransactionResult.error(String.format("Invalid PIN. Remaining attempts before lock: %d", remaining), 0.0);
+        }
     }
-    
-    /**
-     * Get maximum withdrawal amount
-     * @return Maximum withdrawal amount
-     */
-    public static double getMaxWithdrawal() {
-        return MAX_WITHDRAWAL;
+
+    public TransactionResult withdraw(double amount) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session. Please log in first.", 0.0);
+        }
+        if (amount < MIN_WITHDRAWAL) {
+            return TransactionResult.error(String.format("Minimum withdrawal amount is $%,.2f.", MIN_WITHDRAWAL), currentAccount.getBalance());
+        }
+        if (amount > MAX_WITHDRAWAL) {
+            return TransactionResult.error(String.format("Maximum withdrawal amount per transaction is $%,.2f.", MAX_WITHDRAWAL), currentAccount.getBalance());
+        }
+        if (amount > currentAccount.getBalance()) {
+            return TransactionResult.error(String.format("Insufficient balance! Available balance is $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
+        }
+
+        boolean success = currentAccount.withdraw(amount);
+        if (success) {
+            Receipt receipt = new Receipt(
+                "RCP-" + (System.currentTimeMillis() % 1000000),
+                atmId,
+                currentAccount.getAccountNumber(),
+                TransactionType.WITHDRAWAL,
+                amount,
+                currentAccount.getBalance(),
+                "Cash Dispensed"
+            );
+            return TransactionResult.ok(String.format("Successfully withdrew $%,.2f. Please collect your cash.", amount), currentAccount.getBalance(), receipt);
+        } else {
+            return TransactionResult.error("Withdrawal transaction failed.", currentAccount.getBalance());
+        }
     }
-    
-    /**
-     * Get minimum deposit amount
-     * @return Minimum deposit amount
-     */
-    public static double getMinDeposit() {
-        return MIN_DEPOSIT;
+
+    public TransactionResult deposit(double amount) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session. Please log in first.", 0.0);
+        }
+        if (amount < MIN_DEPOSIT) {
+            return TransactionResult.error(String.format("Minimum deposit amount is $%,.2f.", MIN_DEPOSIT), currentAccount.getBalance());
+        }
+        if (amount > MAX_DEPOSIT) {
+            return TransactionResult.error(String.format("Maximum deposit limit per transaction is $%,.2f.", MAX_DEPOSIT), currentAccount.getBalance());
+        }
+
+        boolean success = currentAccount.deposit(amount);
+        if (success) {
+            Receipt receipt = new Receipt(
+                "RCP-" + (System.currentTimeMillis() % 1000000),
+                atmId,
+                currentAccount.getAccountNumber(),
+                TransactionType.DEPOSIT,
+                amount,
+                currentAccount.getBalance(),
+                "Cash Deposit Accepted"
+            );
+            return TransactionResult.ok(String.format("Successfully deposited $%,.2f.", amount), currentAccount.getBalance(), receipt);
+        } else {
+            return TransactionResult.error("Deposit transaction failed.", currentAccount.getBalance());
+        }
     }
-    
-    /**
-     * Get maximum deposit amount
-     * @return Maximum deposit amount
-     */
-    public static double getMaxDeposit() {
-        return MAX_DEPOSIT;
+
+    public TransactionResult transfer(String targetAccountNumber, double amount) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session. Please log in first.", 0.0);
+        }
+        if (targetAccountNumber == null || targetAccountNumber.trim().isEmpty()) {
+            return TransactionResult.error("Target account number cannot be empty.", currentAccount.getBalance());
+        }
+        if (targetAccountNumber.equals(currentAccount.getAccountNumber())) {
+            return TransactionResult.error("Cannot transfer funds to the same account.", currentAccount.getBalance());
+        }
+        BankAccount targetAccount = accounts.get(targetAccountNumber);
+        if (targetAccount == null) {
+            return TransactionResult.error("Recipient account not found.", currentAccount.getBalance());
+        }
+        if (targetAccount.isLocked()) {
+            return TransactionResult.error("Recipient account is locked and cannot receive funds.", currentAccount.getBalance());
+        }
+        if (amount < MIN_DEPOSIT) {
+            return TransactionResult.error(String.format("Minimum transfer amount is $%,.2f.", MIN_DEPOSIT), currentAccount.getBalance());
+        }
+        if (amount > currentAccount.getBalance()) {
+            return TransactionResult.error(String.format("Insufficient funds! Available balance: $%,.2f.", currentAccount.getBalance()), currentAccount.getBalance());
+        }
+
+        // Atomic transfer: debit sender, credit recipient
+        boolean debitSuccess = currentAccount.withdraw(amount);
+        if (!debitSuccess) {
+            return TransactionResult.error("Transfer failed: could not debit source account.", currentAccount.getBalance());
+        }
+        boolean creditSuccess = targetAccount.deposit(amount);
+        if (!creditSuccess) {
+            // Rollback
+            currentAccount.deposit(amount);
+            return TransactionResult.error("Transfer failed: could not credit target account. Balance restored.", currentAccount.getBalance());
+        }
+
+        Receipt receipt = new Receipt(
+            "RCP-" + (System.currentTimeMillis() % 1000000),
+            atmId,
+            currentAccount.getAccountNumber(),
+            TransactionType.TRANSFER_OUT,
+            amount,
+            currentAccount.getBalance(),
+            "Transferred to Acc #" + targetAccount.getAccountNumber() + " (" + targetAccount.getAccountHolderName() + ")"
+        );
+
+        return TransactionResult.ok(String.format("Transferred $%,.2f to %s (Acc: %s).",
+                amount, targetAccount.getAccountHolderName(), targetAccountNumber), currentAccount.getBalance(), receipt);
+    }
+
+    public TransactionResult checkBalance() {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session.", 0.0);
+        }
+        currentAccount.recordTransaction(TransactionType.BALANCE_INQUIRY, 0.0, "Balance Inquiry Check");
+        return TransactionResult.ok("Balance retrieved successfully.", currentAccount.getBalance());
+    }
+
+    public List<Transaction> getTransactionHistory() {
+        if (!isAuthenticated()) return Collections.emptyList();
+        return currentAccount.getTransactionHistory();
+    }
+
+    public List<Transaction> getMiniStatement() {
+        if (!isAuthenticated()) return Collections.emptyList();
+        return currentAccount.getRecentTransactions(5);
+    }
+
+    public TransactionResult changePin(String currentPin, String newPin) {
+        if (!isAuthenticated()) {
+            return TransactionResult.error("No active session.", 0.0);
+        }
+        boolean success = currentAccount.changePin(currentPin, newPin);
+        if (success) {
+            return TransactionResult.ok("PIN changed successfully.", currentAccount.getBalance());
+        } else {
+            return TransactionResult.error("PIN change failed. Verify your current PIN and ensure new PIN is valid.", currentAccount.getBalance());
+        }
+    }
+
+    public Map<Integer, Integer> calculateDenominations(int amount) {
+        int[] notes = {100, 50, 20, 10};
+        Map<Integer, Integer> result = new LinkedHashMap<>();
+        int remaining = amount;
+        for (int note : notes) {
+            if (remaining >= note) {
+                int count = remaining / note;
+                result.put(note, count);
+                remaining %= note;
+            }
+        }
+        return result;
+    }
+
+    public void logout() {
+        this.currentAccount = null;
     }
 }
-
-/**
- * TransactionResult class to encapsulate transaction results
- * Contains success status and message
- */
-class TransactionResult {
-    private boolean success;
-    private String message;
-    
-    public TransactionResult(boolean success, String message) {
-        this.success = success;
-        this.message = message;
-    }
-    
-    public boolean isSuccess() {
-        return success;
-    }
-    
-    public String getMessage() {
-        return message;
-    }
-}
-

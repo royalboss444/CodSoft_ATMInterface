@@ -2,74 +2,55 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Transaction class represents a single transaction record
- * Stores transaction type, amount, balance after transaction, and timestamp
+ * Represents an immutable historical transaction record for a bank account.
  */
 public class Transaction {
-    private String type;
-    private double amount;
-    private double balanceAfter;
-    private LocalDateTime timestamp;
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     
-    /**
-     * Constructor to create a new transaction
-     * @param type The type of transaction (WITHDRAWAL, DEPOSIT, BALANCE_CHECK)
-     * @param amount The amount involved in the transaction
-     * @param balanceAfter The balance after the transaction
-     */
-    public Transaction(String type, double amount, double balanceAfter) {
+    private final String transactionId;
+    private final TransactionType type;
+    private final double amount;
+    private final double postBalance;
+    private final LocalDateTime timestamp;
+    private final String description;
+
+    public Transaction(TransactionType type, double amount, double postBalance) {
+        this(type, amount, postBalance, "");
+    }
+
+    public Transaction(TransactionType type, double amount, double postBalance, String description) {
+        this.transactionId = "TXN-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 900 + 100);
         this.type = type;
         this.amount = amount;
-        this.balanceAfter = balanceAfter;
+        this.postBalance = postBalance;
         this.timestamp = LocalDateTime.now();
+        this.description = description;
     }
-    
-    /**
-     * Get the transaction type
-     * @return The transaction type
-     */
-    public String getType() {
-        return type;
+
+    public Transaction(String transactionId, TransactionType type, double amount, double postBalance, LocalDateTime timestamp, String description) {
+        this.transactionId = transactionId;
+        this.type = type;
+        this.amount = amount;
+        this.postBalance = postBalance;
+        this.timestamp = timestamp;
+        this.description = description;
     }
-    
-    /**
-     * Get the transaction amount
-     * @return The amount
-     */
-    public double getAmount() {
-        return amount;
+
+    public String getTransactionId() { return transactionId; }
+    public TransactionType getType() { return type; }
+    public double getAmount() { return amount; }
+    public double getPostBalance() { return postBalance; }
+    public LocalDateTime getTimestamp() { return timestamp; }
+    public String getDescription() { return description; }
+
+    public String getFormattedTimestamp() {
+        return timestamp.format(FORMATTER);
     }
-    
-    /**
-     * Get the balance after the transaction
-     * @return The balance after
-     */
-    public double getBalanceAfter() {
-        return balanceAfter;
-    }
-    
-    /**
-     * Get the transaction timestamp
-     * @return The timestamp
-     */
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-    
-    /**
-     * Get a formatted string representation of the transaction
-     * @return Formatted transaction string
-     */
+
     @Override
     public String toString() {
-        String formattedTimestamp = timestamp.format(FORMATTER);
-        if (type.equals("BALANCE_CHECK")) {
-            return String.format("%s | %s | Balance: $%.2f", formattedTimestamp, type, balanceAfter);
-        } else {
-            return String.format("%s | %s | Amount: $%.2f | Balance: $%.2f", 
-                formattedTimestamp, type, amount, balanceAfter);
-        }
+        String desc = (description != null && !description.isEmpty()) ? " (" + description + ")" : "";
+        return String.format("[%s] %-15s | Amount: $%,10.2f | Balance: $%,10.2f%s",
+                getFormattedTimestamp(), type.getDisplayName(), amount, postBalance, desc);
     }
 }
-

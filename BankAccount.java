@@ -1,144 +1,128 @@
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * BankAccount class represents a user's bank account
- * Contains account balance, account number, PIN, and transaction history
+ * Represents a bank account with balance tracking, PIN authentication,
+ * 3-strike lockout policy, and transaction ledger.
  */
 public class BankAccount {
-    private String accountNumber;
-    private int pin;
+    /** Maximum consecutive failed PIN attempts allowed before locking. */
+    public static final int MAX_FAILED_ATTEMPTS = 3;
+    
+    private final String accountNumber;
+    private String accountHolderName;
+    private String pin;
     private double balance;
-    private List<Transaction> transactionHistory;
-    private int failedPinAttempts;
-    private static final int MAX_PIN_ATTEMPTS = 3;
-    private static final double MIN_BALANCE = 0.0;
-    
-    /**
-     * Constructor to create a new bank account
-     * @param accountNumber The account number
-     * @param pin The PIN for the account
-     * @param initialBalance The initial balance
-     */
-    public BankAccount(String accountNumber, int pin, double initialBalance) {
-        this.accountNumber = accountNumber;
-        this.pin = pin;
-        this.balance = initialBalance >= MIN_BALANCE ? initialBalance : MIN_BALANCE;
-        this.transactionHistory = new ArrayList<>();
-        this.failedPinAttempts = 0;
+    private AccountStatus status;
+    private int failedAttempts;
+    private final List<Transaction> transactionHistory;
+
+    public BankAccount(String accountNumber, String pin, double initialBalance) {
+        this(accountNumber, "Valued Customer", pin, initialBalance);
     }
-    
-    /**
-     * Verify the PIN entered by the user
-     * @param enteredPin The PIN to verify
-     * @return true if PIN is correct, false otherwise
-     */
-    public boolean verifyPin(int enteredPin) {
-        if (this.pin == enteredPin) {
-            failedPinAttempts = 0; // Reset failed attempts on successful login
+
+    public BankAccount(String accountNumber, String accountHolderName, String pin, double initialBalance) {
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account number cannot be empty.");
+        }
+        if (initialBalance < 0) {
+            throw new IllegalArgumentException("Initial balance cannot be negative.");
+        }
+        this.accountNumber = accountNumber;
+        this.accountHolderName = accountHolderName;
+        this.pin = pin;
+        this.balance = initialBalance;
+        this.status = AccountStatus.ACTIVE;
+        this.failedAttempts = 0;
+        this.transactionHistory = new ArrayList<>();
+        
+        if (initialBalance > 0) {
+            this.transactionHistory.add(new Transaction(
+                TransactionType.DEPOSIT, initialBalance, initialBalance, "Initial Account Opening Deposit"
+            ));
+        }
+    }
+
+    public String getAccountNumber() { return accountNumber; }
+    public String getAccountHolderName() { return accountHolderName; }
+    public void setAccountHolderName(String name) { this.accountHolderName = name; }
+    public double getBalance() { return balance; }
+    public AccountStatus getStatus() { return status; }
+    public int getFailedAttempts() { return failedAttempts; }
+
+    public boolean isLocked() {
+        return status == AccountStatus.LOCKED;
+    }
+
+    public boolean verifyPin(String enteredPin) {
+        if (isLocked()) {
+            return false;
+        }
+        if (this.pin != null && this.pin.equals(enteredPin)) {
+            failedAttempts = 0;
             return true;
         } else {
-            failedPinAttempts++;
+            failedAttempts++;
+            if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+                status = AccountStatus.LOCKED;
+            }
             return false;
         }
     }
-    
-    /**
-     * Check if account is locked due to too many failed PIN attempts
-     * @return true if account is locked, false otherwise
-     */
-    public boolean isLocked() {
-        return failedPinAttempts >= MAX_PIN_ATTEMPTS;
+
+    public void unlockAccount() {
+        this.status = AccountStatus.ACTIVE;
+        this.failedAttempts = 0;
     }
-    
-    /**
-     * Get the account balance
-     * @return The current balance
-     */
-    public double getBalance() {
-        return balance;
-    }
-    
-    /**
-     * Get the account number
-     * @return The account number
-     */
-    public String getAccountNumber() {
-        return accountNumber;
-    }
-    
-    /**
-     * Withdraw money from the account
-     * @param amount The amount to withdraw
-     * @return true if withdrawal is successful, false otherwise
-     */
-    public boolean withdraw(double amount) {
-        if (amount <= 0) {
+
+    public boolean changePin(String currentPin, String newPin) {
+        if (!verifyPin(currentPin)) {
             return false;
         }
-        if (balance - amount >= MIN_BALANCE) {
-            balance -= amount;
-            addTransaction("WITHDRAWAL", amount);
-            return true;
-        }
-        return false;
-    }
-    
-    /**
-     * Deposit money into the account
-     * @param amount The amount to deposit
-     * @return true if deposit is successful, false otherwise
-     */
-    public boolean deposit(double amount) {
-        if (amount <= 0) {
+        if (newPin == null || newPin.length() < 4) {
             return false;
         }
-        balance += amount;
-        addTransaction("DEPOSIT", amount);
+        this.pin = newPin;
+        recordTransaction(TransactionType.PIN_CHANGE, 0.0, "Security PIN updated successfully");
         return true;
     }
-    
-    /**
-     * Add a transaction to the transaction history
-     * @param type The type of transaction (WITHDRAWAL, DEPOSIT, BALANCE_CHECK)
-     * @param amount The amount involved in the transaction
-     */
-    private void addTransaction(String type, double amount) {
-        Transaction transaction = new Transaction(type, amount, balance);
-        transactionHistory.add(transaction);
+
+    public boolean deposit(double amount) {
+        if (amount <= 0 || isLocked()) {
+            return false;
+        }
+        this.balance += amount;
+        recordTransaction(TransactionType.DEPOSIT, amount, "Deposit to account");
+        return true;
     }
-    
-    /**
-     * Add a balance check transaction (without amount)
-     */
-    public void addBalanceCheckTransaction() {
-        Transaction transaction = new Transaction("BALANCE_CHECK", 0.0, balance);
-        transactionHistory.add(transaction);
+
+    public boolean withdraw(double amount) {
+        if (amount <= 0 || amount > balance || isLocked()) {
+            return false;
+        }
+        this.balance -= amount;
+        recordTransaction(TransactionType.WITHDRAWAL, amount, "ATM Cash Withdrawal");
+        return true;
     }
-    
-    /**
-     * Get the transaction history
-     * @return List of transactions
-     */
+
+    public void recordTransaction(TransactionType type, double amount, String description) {
+        this.transactionHistory.add(new Transaction(type, amount, this.balance, description));
+    }
+
     public List<Transaction> getTransactionHistory() {
-        return new ArrayList<>(transactionHistory);
+        return Collections.unmodifiableList(transactionHistory);
     }
-    
-    /**
-     * Get the number of failed PIN attempts
-     * @return Number of failed attempts
-     */
-    public int getFailedPinAttempts() {
-        return failedPinAttempts;
+
+    public List<Transaction> getRecentTransactions(int count) {
+        int size = transactionHistory.size();
+        int fromIndex = Math.max(0, size - count);
+        return Collections.unmodifiableList(new ArrayList<>(transactionHistory.subList(fromIndex, size)));
     }
-    
-    /**
-     * Reset failed PIN attempts (for admin purposes)
-     */
-    public void resetFailedPinAttempts() {
-        failedPinAttempts = 0;
+
+    @Override
+    public String toString() {
+        return String.format("Account[%s, Holder: %s, Balance: $%,.2f, Status: %s]",
+                accountNumber, accountHolderName, balance, status);
     }
 }
-
